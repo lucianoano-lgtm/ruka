@@ -1,20 +1,26 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
+import { PLANS, formatPlanPrice, getPlan, type PlanId } from "@/lib/plans";
 import { useRukaStore } from "@/store/useRukaStore";
-
-const planOptions = [
-  { id: "hogar" as const, title: "Plan Hogar · Actual", desc: "Hasta 5 integrantes · Todo incluido" },
-  { id: "duo" as const, title: "Plan Dúo", desc: "Hasta 2 integrantes · Gratis" },
-  { id: "residencia" as const, title: "Plan Residencia", desc: "Hasta 12 integrantes · Casas grandes" },
-];
 
 export default function SuscripcionPage() {
   const router = useRouter();
-  const { householdName, selectedPlan, setPlan } = useRukaStore();
+  const { householdName, selectedPlan, setPlan, members, showToast } = useRukaStore();
+  // La elección queda en borrador hasta confirmar.
+  const [choice, setChoice] = useState<PlanId>(selectedPlan);
+  const chosen = getPlan(choice);
+  const tooSmall = members.length > chosen.capacity;
+
+  const handleConfirm = () => {
+    setPlan(choice);
+    showToast(choice === selectedPlan ? `Sigues con ${chosen.name}` : `Listo, ahora tienen ${chosen.name}`);
+    router.push("/ajustes/integrantes");
+  };
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--color-surface-canvas)]">
@@ -32,13 +38,14 @@ export default function SuscripcionPage() {
           </p>
         </div>
 
-        {planOptions.map((opt) => {
-          const active = selectedPlan === opt.id;
+        {PLANS.map((opt) => {
+          const active = choice === opt.id;
           return (
             <button
               key={opt.id}
               type="button"
-              onClick={() => setPlan(opt.id)}
+              onClick={() => setChoice(opt.id)}
+              aria-pressed={active}
               className={`flex cursor-pointer flex-col gap-1.5 rounded-[var(--radius-card)] p-4 text-left ${
                 active
                   ? "border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-soft)]"
@@ -47,22 +54,29 @@ export default function SuscripcionPage() {
             >
               <p className="text-item-titulo">
                 {active ? "● " : "○ "}
-                {opt.title}
+                {opt.name}
+                {opt.id === selectedPlan ? " · el actual" : ""}
               </p>
-              <p className="text-item-subtexto text-[var(--color-text-secondary)]">{opt.desc}</p>
+              <p className="text-item-subtexto text-[var(--color-text-secondary)]">
+                Hasta {opt.capacity} integrantes · {formatPlanPrice(opt)}
+              </p>
             </button>
           );
         })}
 
         <InfoCard
-          tone="neutro"
-          title="Sin cambios hasta confirmar"
-          message="Este prototipo te permite probar la selección sin cobros reales."
+          tone={tooSmall ? "destacado" : "neutro"}
+          title={tooSmall ? `En ${chosen.name} caben ${chosen.capacity}` : "Nada cambia hasta que confirmes"}
+          message={
+            tooSmall
+              ? `Hoy son ${members.length} en ${householdName}: alguien quedaría esperando cupo.`
+              : "Es un prototipo: no hay cobros reales."
+          }
         />
 
         <div className="mt-auto flex flex-col gap-2 pt-2">
-          <Button variant="primary" onClick={() => router.push("/ajustes/perfil-guardado")}>
-            Mantener Plan seleccionado
+          <Button variant="primary" onClick={handleConfirm}>
+            {choice === selectedPlan ? `Seguir con ${chosen.name}` : `Cambiar a ${chosen.name}`}
           </Button>
           <Button href="/ajustes/integrantes" variant="secondary">
             Volver a integrantes

@@ -3,10 +3,13 @@
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
+import { formatFreeSlots, freeSlots, getPlan } from "@/lib/plans";
 import { useRukaStore } from "@/store/useRukaStore";
 
 export default function IntegrantesCuposPage() {
-  const { householdName, members } = useRukaStore();
+  const { householdName, members, selectedPlan } = useRukaStore();
+  const plan = getPlan(selectedPlan);
+  const free = freeSlots(plan, members.length);
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--color-surface-canvas)]">
@@ -22,8 +25,8 @@ export default function IntegrantesCuposPage() {
 
         <InfoCard
           tone="destacado"
-          title={`${members.length} de 5 cupos ocupados`}
-          message="Plan Hogar activo · Quedan 3 cupos disponibles."
+          title={`${Math.min(members.length, plan.capacity)} de ${plan.capacity} cupos ocupados`}
+          message={`${plan.name} activo · ${free === 0 ? "sin cupos libres" : `te queda${free === 1 ? "" : "n"} ${formatFreeSlots(free)}`}.`}
         />
 
         {members.map((m) => (

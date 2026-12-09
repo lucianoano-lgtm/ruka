@@ -6,14 +6,25 @@ import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { CategoryChip } from "@/components/ui/CategoryChip";
 import { FormField } from "@/components/ui/FormField";
+import { addDays, weekdayLong } from "@/lib/tareas";
 import { useRukaStore } from "@/store/useRukaStore";
+
+/** Opciones de plazo: hoy, mañana y los 5 días siguientes, para que la tarea aparezca en el calendario de Inicio. */
+function dueOptions(today = new Date()) {
+  return Array.from({ length: 7 }, (_, i) => {
+    if (i === 0) return "Hoy";
+    if (i === 1) return "Mañana";
+    return `Este ${weekdayLong(addDays(today, i))}`;
+  });
+}
 
 export default function NuevaTareaPage() {
   const router = useRouter();
   const { householdName, members, addTask } = useRukaStore();
   const [title, setTitle] = useState("Limpiar refrigerador");
   const [assignee, setAssignee] = useState(members[0]?.name.split(" ")[0] ?? "Sofía");
-  const [dueLabel, setDueLabel] = useState("Este domingo");
+  const [options] = useState(() => dueOptions());
+  const [dueLabel, setDueLabel] = useState(options[1]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +42,7 @@ export default function NuevaTareaPage() {
           <div className="flex flex-col gap-1.5">
             <h1 className="text-h1-pantalla">Nueva tarea del hogar</h1>
             <p className="text-item-subtexto text-[var(--color-text-secondary)]">
-              Asigna un responsable y la fecha sugerida para el turno.
+              Elige quién la hace y para qué día. Aparecerá en el calendario de Inicio.
             </p>
           </div>
 
@@ -59,11 +70,19 @@ export default function NuevaTareaPage() {
             </div>
           </div>
 
-          <FormField
-            label="Plazo"
-            value={dueLabel}
-            onChange={(e) => setDueLabel(e.target.value)}
-          />
+          <div className="flex flex-col gap-2">
+            <p className="text-label-chip text-[var(--color-text-primary)]">¿Para cuándo?</p>
+            <div className="flex flex-wrap gap-2">
+              {options.map((opt) => (
+                <CategoryChip
+                  key={opt}
+                  label={opt.replace(/^Este (.)/, (_m, c: string) => c.toUpperCase())}
+                  active={dueLabel === opt}
+                  onClick={() => setDueLabel(opt)}
+                />
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-col gap-2 px-4 pb-4 pt-4">

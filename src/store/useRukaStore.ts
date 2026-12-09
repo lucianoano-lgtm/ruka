@@ -193,9 +193,34 @@ const initialData = {
       tag: "Turno rotativo",
       completed: false,
     },
+    {
+      id: "t4",
+      title: "Regar las plantas del balcón",
+      assignee: "Sofía",
+      dueLabel: "Pasado mañana",
+      tag: "Rotación semanal",
+      completed: false,
+    },
+    {
+      id: "t5",
+      title: "Limpiar el baño",
+      assignee: "Sofía",
+      dueLabel: "Este sábado",
+      tag: "Turno rotativo",
+      completed: false,
+    },
+    {
+      id: "t6",
+      title: "Aspirar el living",
+      assignee: "Carlos",
+      dueLabel: "Este domingo",
+      tag: "Rotación semanal",
+      completed: false,
+    },
   ],
-  baseCompletedTasks: 17,
-  baseTotalTasks: 20,
+  // Historial de la semana: 18 de 24 cumplidas antes de las 6 tareas pendientes de la demo.
+  baseCompletedTasks: 18,
+  baseTotalTasks: 24,
   lastCompletedTaskId: null as string | null,
 
   expenses: [
@@ -390,7 +415,7 @@ export const useRukaStore = create<RukaState>()(
               ...roomies,
             ],
             tasks: state.tasks.map((t) =>
-              t.id === "t2" ? { ...t, assignee: firstName } : t
+              t.assignee === "Sofía" ? { ...t, assignee: firstName } : t
             ),
             expenses: state.expenses.map((e) =>
               e.paidBy === "Sofía" ? { ...e, paidBy: firstName } : e

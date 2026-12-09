@@ -4,15 +4,17 @@ import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { HarmonyIndex } from "@/components/ui/HarmonyIndex";
 import { InfoCard } from "@/components/ui/InfoCard";
+import { harmonyStats } from "@/lib/tareas";
 import { useRukaStore } from "@/store/useRukaStore";
 
 export default function DetalleArmoniaPage() {
   const { householdName, tasks, baseCompletedTasks, baseTotalTasks } = useRukaStore();
 
-  const completedInSession = tasks.filter((t) => t.completed).length;
-  const totalTasks = baseTotalTasks + Math.max(0, tasks.length - 3);
-  const completedTasks = baseCompletedTasks + completedInSession;
-  const progressPct = Math.min(100, Math.round((completedTasks / totalTasks) * 100));
+  const {
+    completed: completedTasks,
+    total: totalTasks,
+    pct: progressPct,
+  } = harmonyStats(tasks, baseCompletedTasks, baseTotalTasks);
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--color-surface-canvas)]">

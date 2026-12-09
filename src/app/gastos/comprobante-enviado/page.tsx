@@ -3,10 +3,13 @@
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
-import { formatCLP, useRukaStore } from "@/store/useRukaStore";
+import { formatCLP, getCurrentUserFirstName, saldo, useRukaStore } from "@/store/useRukaStore";
 
 export default function ComprobanteEnviadoPage() {
-  const { householdName, pendingDebtAmount } = useRukaStore();
+  const { householdName } = useRukaStore();
+  const ruka = useRukaStore();
+  const me = getCurrentUserFirstName(ruka.profile.name);
+  const { other, amount } = saldo(ruka);
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--color-surface-canvas)]">
@@ -16,35 +19,33 @@ export default function ComprobanteEnviadoPage() {
         <div className="flex flex-col gap-1.5">
           <h1 className="text-h1-pantalla">Comprobante enviado</h1>
           <p className="text-item-subtexto text-[var(--color-text-secondary)]">
-            Sofía podrá revisarlo y confirmar la recepción.
+            {other} lo va a revisar y confirmar que le llegó.
           </p>
         </div>
 
         <InfoCard
           tone="destacado"
-          title="✓ Envío recibido"
-          message="Notificamos a Sofía para que valide el abono."
+          title="✓ Listo, lo mandaste"
+          message={`Le avisamos a ${other}.`}
         />
 
         <InfoCard
           tone="neutro"
-          title={`Transferencia por ${formatCLP(pendingDebtAmount)}`}
-          message="Carlos → Sofía · Estado: En revisión"
+          title={`Transferencia por ${formatCLP(amount)}`}
+          message={`${me} → ${other} · esperando que ${other} confirme`}
         />
 
         <InfoCard
           tone="neutro"
           title="Qué ocurre ahora"
-          message="Al confirmar la recepción, el saldo pendiente pasará a $0 CLP."
+          message="Cuando lo confirme, quedan a mano y el saldo vuelve a $0."
         />
 
         <div className="mt-auto flex flex-col gap-2 pt-2">
           <Button href="/gastos" variant="primary">
             Volver al resumen
           </Button>
-          <Button href="/gastos/revisar-comprobante" variant="secondary">
-            Revisar como Sofía
-          </Button>
+
         </div>
       </div>
 

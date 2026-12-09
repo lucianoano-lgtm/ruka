@@ -3,10 +3,12 @@
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
-import { formatCLP, useRukaStore } from "@/store/useRukaStore";
+import { formatCLP, saldo, useRukaStore } from "@/store/useRukaStore";
 
 export default function BorradorGuardadoPage() {
   const { householdName, expenses } = useRukaStore();
+  const ruka = useRukaStore();
+  const { other, amount } = saldo(ruka);
   const draft = expenses.find((e) => e.status === "borrador") ?? expenses[0];
 
   return (
@@ -24,7 +26,7 @@ export default function BorradorGuardadoPage() {
         <InfoCard
           tone="destacado"
           title="✓ Guardado solo para ti"
-          message="Carlos aún no ve este gasto en el resumen."
+          message={`${other} todavía no ve este gasto.`}
         />
 
         <InfoCard

@@ -4,11 +4,14 @@ import { useRouter } from "next/navigation";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
-import { useRukaStore } from "@/store/useRukaStore";
+import { counterpart, getCurrentUserFirstName, useRukaStore } from "@/store/useRukaStore";
 
 export default function ReglasProrrateoPage() {
   const router = useRouter();
-  const { householdName, defaultSplitRule, setDefaultSplitRule } = useRukaStore();
+  const ruka = useRukaStore();
+  const { householdName, defaultSplitRule, setDefaultSplitRule } = ruka;
+  const me = getCurrentUserFirstName(ruka.profile.name);
+  const other = getCurrentUserFirstName(counterpart(ruka).name);
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--color-surface-canvas)]">
@@ -61,8 +64,8 @@ export default function ReglasProrrateoPage() {
           title="Ejemplo con $45.000 CLP"
           message={
             defaultSplitRule === "equitativa"
-              ? "Sofía $22.500 CLP · Carlos $22.500 CLP"
-              : "Sofía 60% ($27.000 CLP) · Carlos 40% ($18.000 CLP)"
+              ? `${me} $22.500 · ${other} $22.500`
+              : `${me} 60% ($27.000) · ${other} 40% ($18.000)`
           }
         />
 

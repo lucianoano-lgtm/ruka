@@ -22,7 +22,7 @@ export default function NuevaTareaPage() {
   const router = useRouter();
   const { householdName, members, addTask } = useRukaStore();
   const [title, setTitle] = useState("Limpiar refrigerador");
-  const [assignee, setAssignee] = useState(members[0]?.name.split(" ")[0] ?? "Sofía");
+  const [assignee, setAssignee] = useState((members.find((m) => m.isCurrentUser) ?? members[0])?.name.split(" ")[0] ?? "");
   const [options] = useState(() => dueOptions());
   const [dueLabel, setDueLabel] = useState(options[1]);
 

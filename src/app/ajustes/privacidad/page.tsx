@@ -8,7 +8,14 @@ import { useRukaStore } from "@/store/useRukaStore";
 
 export default function PrivacidadSeguridadPage() {
   const router = useRouter();
-  const { householdName, biometricEnabled, setBiometricEnabled } = useRukaStore();
+  const { householdName, biometricEnabled, setBiometricEnabled, members } = useRukaStore();
+  const others = members.filter((m) => !m.isCurrentUser).map((m) => m.name.split(" ")[0]);
+  const othersText =
+    others.length === 0
+      ? "Solo tú"
+      : others.length === 1
+      ? others[0]
+      : `${others.slice(0, -1).join(", ")} y ${others[others.length - 1]}`;
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--color-surface-canvas)]">
@@ -49,7 +56,7 @@ export default function PrivacidadSeguridadPage() {
         <InfoCard
           tone="neutro"
           title="Visible para integrantes del hogar"
-          message="Sofía y Carlos ven los gastos, turnos y datos bancarios configurados."
+          message={`${othersText} ${others.length > 1 ? "ven" : "ve"} los gastos, las tareas y los datos bancarios que cargues.`}
         />
 
         <InfoCard

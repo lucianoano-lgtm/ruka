@@ -39,7 +39,7 @@ export function Button({
   ...props
 }: RukaButtonProps) {
   const base =
-    "inline-flex h-[44px] w-full items-center justify-center rounded-[var(--radius-button)] px-4 text-label-chip transition-colors cursor-pointer select-none disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-primary)]";
+    "inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[var(--radius-button)] px-4 text-label-chip transition-colors cursor-pointer select-none disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-primary)]";
   const classes = `${base} ${variantStyles[variant]} ${className}`.trim();
 
   if ("href" in props && props.href !== undefined) {

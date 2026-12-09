@@ -25,7 +25,7 @@ export default function TareaGuardadaPage() {
         <InfoCard
           tone="destacado"
           title={`✓ ${latest?.title ?? "Limpiar refrigerador"}`}
-          message={`Asignada a ${latest?.assignee ?? "Sofía"} · ${latest?.dueLabel ?? "Esta semana"}`}
+          message={`Asignada a ${latest?.assignee ?? "alguien del hogar"} · ${latest?.dueLabel ?? "Esta semana"}`}
         />
 
         <InfoCard

@@ -3,10 +3,13 @@
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
-import { useRukaStore } from "@/store/useRukaStore";
+import { getCurrentUserFirstName, saldo, useRukaStore } from "@/store/useRukaStore";
 
 export default function PagoConfirmadoPage() {
   const { householdName } = useRukaStore();
+  const ruka = useRukaStore();
+  const me = getCurrentUserFirstName(ruka.profile.name);
+  const { other } = saldo(ruka);
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--color-surface-canvas)]">
@@ -16,7 +19,7 @@ export default function PagoConfirmadoPage() {
         <div className="flex flex-col gap-1.5">
           <h1 className="text-h1-pantalla">Pago confirmado</h1>
           <p className="text-item-subtexto text-[var(--color-text-secondary)]">
-            Sofía confirmó la recepción de la transferencia.
+            La transferencia quedó confirmada.
           </p>
         </div>
 
@@ -28,8 +31,8 @@ export default function PagoConfirmadoPage() {
 
         <InfoCard
           tone="neutro"
-          title="Saldo de esta deuda: $0 CLP"
-          message="Las cuentas entre Sofía y Carlos están al día."
+          title="Saldo: $0"
+          message={`${me} y ${other} quedaron a mano.`}
         />
 
         <InfoCard

@@ -58,6 +58,10 @@ export interface RukaState {
   isLoggedIn: boolean;
   hasCreatedProfile: boolean;
   members: MemberItem[];
+  /** Ya vio el recorrido explicativo (onboarding) al menos una vez. */
+  hasSeenOnboarding: boolean;
+  /** Los roomies de la demo ya aceptaron la invitación (se marca en «Tu hogar está listo»). */
+  roomiesJoined: boolean;
 
   // Inicio (Tareas & Armonía)
   tasks: TaskItem[];
@@ -113,6 +117,8 @@ export interface RukaState {
   // Actions
   setPlan: (plan: "duo" | "hogar" | "residencia") => void;
   setLoggedIn: (val: boolean) => void;
+  setHasSeenOnboarding: (val: boolean) => void;
+  setRoomiesJoined: (val: boolean) => void;
   createUserProfile: (name: string, email: string, householdName?: string) => void;
   switchActiveMember: (id: string) => void;
   toggleTaskComplete: (id: string) => void;
@@ -130,6 +136,8 @@ export interface RukaState {
   attachReceipt: (fileName: string) => void;
   submitReceipt: () => void;
   confirmPaymentReceived: () => void;
+  /** Demo: la otra persona del hogar sube su comprobante de pago. */
+  simulateRoommateReceipt: () => void;
 
   incrementPantry: (id: string) => void;
   decrementPantry: (id: string) => void;
@@ -153,6 +161,8 @@ const initialData = {
   selectedPlan: "hogar" as const,
   isLoggedIn: false,
   hasCreatedProfile: false,
+  hasSeenOnboarding: false,
+  roomiesJoined: false,
   members: [
     {
       id: "m1",
@@ -193,9 +203,34 @@ const initialData = {
       tag: "Turno rotativo",
       completed: false,
     },
+    {
+      id: "t4",
+      title: "Regar las plantas del balcón",
+      assignee: "Sofía",
+      dueLabel: "Pasado mañana",
+      tag: "Rotación semanal",
+      completed: false,
+    },
+    {
+      id: "t5",
+      title: "Limpiar el baño",
+      assignee: "Sofía",
+      dueLabel: "Este sábado",
+      tag: "Turno rotativo",
+      completed: false,
+    },
+    {
+      id: "t6",
+      title: "Aspirar el living",
+      assignee: "Carlos",
+      dueLabel: "Este domingo",
+      tag: "Rotación semanal",
+      completed: false,
+    },
   ],
-  baseCompletedTasks: 17,
-  baseTotalTasks: 20,
+  // Historial de la semana: 18 de 24 cumplidas antes de las 6 tareas pendientes de la demo.
+  baseCompletedTasks: 18,
+  baseTotalTasks: 24,
   lastCompletedTaskId: null as string | null,
 
   expenses: [
@@ -233,7 +268,7 @@ const initialData = {
   pendingDebtAmount: 57500,
   debtStatus: "pendiente" as const,
   attachedReceiptName: null as string | null,
-  draftSplitSofiaPct: 60,
+  draftSplitSofiaPct: 50,
 
   pantryItems: [
     {
@@ -330,6 +365,8 @@ export const useRukaStore = create<RukaState>()(
 
       setPlan: (plan) => set({ selectedPlan: plan }),
       setLoggedIn: (val) => set({ isLoggedIn: val }),
+      setHasSeenOnboarding: (val) => set({ hasSeenOnboarding: val }),
+      setRoomiesJoined: (val) => set({ roomiesJoined: val }),
 
       switchActiveMember: (id) =>
         set((state) => {
@@ -378,6 +415,11 @@ export const useRukaStore = create<RukaState>()(
               ...state.profile,
               name: cleanName,
               email: cleanEmail,
+              // Cada persona carga sus propios datos bancarios en Ajustes.
+              bank: "",
+              accountType: "",
+              rut: "",
+              accountNumber: "",
             },
             members: [
               {
@@ -390,7 +432,7 @@ export const useRukaStore = create<RukaState>()(
               ...roomies,
             ],
             tasks: state.tasks.map((t) =>
-              t.id === "t2" ? { ...t, assignee: firstName } : t
+              t.assignee === "Sofía" ? { ...t, assignee: firstName } : t
             ),
             expenses: state.expenses.map((e) =>
               e.paidBy === "Sofía" ? { ...e, paidBy: firstName } : e
@@ -427,7 +469,10 @@ export const useRukaStore = create<RukaState>()(
         set((state) => {
           const sofiaPct = state.draftSplitSofiaPct;
           const carlosPct = 100 - sofiaPct;
-          const carlosShare = Math.round((amount * carlosPct) / 100);
+          const payer = paidBy ?? getCurrentUserFirstName(state.profile.name);
+          // Lo que la otra parte le debe a quien pagó (sofiaPct = parte de quien pagó).
+          const delta = balanceDelta(state, payer, Math.round((amount * carlosPct) / 100));
+          const nextPending = state.pendingDebtAmount + delta;
           return {
             expenses: [
               {
@@ -435,16 +480,14 @@ export const useRukaStore = create<RukaState>()(
                 title,
                 category,
                 amount,
-                paidBy: paidBy ?? getCurrentUserFirstName(state.profile.name),
+                paidBy: payer,
                 sofiaPct,
                 carlosPct,
                 status: asDraft ? "borrador" : "publicado",
               },
               ...state.expenses,
             ],
-            pendingDebtAmount: asDraft
-              ? state.pendingDebtAmount
-              : state.pendingDebtAmount + carlosShare,
+            ...(asDraft ? {} : settleState(nextPending)),
           };
         }),
 
@@ -457,7 +500,7 @@ export const useRukaStore = create<RukaState>()(
             expenses: state.expenses.map((e) =>
               e.id === id ? { ...e, status: "publicado" } : e
             ),
-            pendingDebtAmount: state.pendingDebtAmount + otherShare,
+            ...settleState(state.pendingDebtAmount + balanceDelta(state, target.paidBy, otherShare)),
           };
         }),
 
@@ -469,6 +512,13 @@ export const useRukaStore = create<RukaState>()(
         set({
           debtStatus: "confirmado",
           pendingDebtAmount: 0,
+          attachedReceiptName: null,
+        }),
+
+      simulateRoommateReceipt: () =>
+        set({
+          attachedReceiptName: "transferencia_carlos.pdf",
+          debtStatus: "comprobante_enviado",
         }),
 
       incrementPantry: (id) =>
@@ -671,4 +721,72 @@ export function getCurrentUserFirstName(fullName: string): string {
 
 export function formatCLP(amount: number): string {
   return `$${amount.toLocaleString("es-CL")} CLP`;
+}
+
+/**
+ * Cuánto cambia el saldo con la contraparte cuando se publica un gasto.
+ * pendingDebtAmount > 0: la contraparte te debe a ti. < 0: tú le debes.
+ */
+function balanceDelta(state: RukaState, payer: string, otherShare: number): number {
+  const me = getCurrentUserFirstName(state.profile.name);
+  return payer === me ? otherShare : -otherShare;
+}
+
+/** Estado de la deuda derivado del saldo, para no quedar «al día» con monto pendiente. */
+function settleState(pending: number): Pick<RukaState, "pendingDebtAmount" | "debtStatus"> {
+  return {
+    pendingDebtAmount: pending,
+    debtStatus: pending === 0 ? "confirmado" : "pendiente",
+  };
+}
+
+/** La persona que usa la app. */
+export function currentMember(state: Pick<RukaState, "members" | "profile">): MemberItem {
+  return (
+    state.members.find((m) => m.isCurrentUser) ?? {
+      id: "m-user",
+      name: state.profile.name,
+      email: state.profile.email,
+      role: "Administrador",
+      isCurrentUser: true,
+    }
+  );
+}
+
+/** Con quién se lleva la cuenta de gastos en la demo (Carlos, o el primer roomie). */
+export function counterpart(state: Pick<RukaState, "members" | "profile">): MemberItem {
+  const others = state.members.filter((m) => !m.isCurrentUser);
+  return (
+    others.find((m) => m.name === "Carlos") ??
+    others[0] ?? { id: "m2", name: "Carlos", email: "carlos@ruka.cl", role: "Miembro" }
+  );
+}
+
+/** Datos bancarios de la contraparte (ficticios, para el prototipo). */
+export const COUNTERPART_BANK = {
+  bank: "Banco de Chile",
+  accountType: "Cuenta Vista",
+  rut: "19.234.567-8",
+  accountNumber: "00-123-45678-09",
+};
+
+export type Saldo = {
+  /** "teDeben": la contraparte te debe. "debes": tú le debes. */
+  direction: "teDeben" | "debes" | "alDia";
+  amount: number;
+  other: string;
+  inReview: boolean;
+};
+
+export function saldo(
+  state: Pick<RukaState, "members" | "profile" | "pendingDebtAmount" | "debtStatus">
+): Saldo {
+  const other = getCurrentUserFirstName(counterpart(state).name);
+  const p = state.pendingDebtAmount;
+  return {
+    direction: p > 0 ? "teDeben" : p < 0 ? "debes" : "alDia",
+    amount: Math.abs(p),
+    other,
+    inReview: p !== 0 && state.debtStatus === "comprobante_enviado",
+  };
 }

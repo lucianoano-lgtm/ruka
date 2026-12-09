@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
@@ -54,7 +53,6 @@ export default function CerrarSesionPage() {
         </div>
       </div>
 
-      <BottomBar active="ajustes" />
     </div>
   );
 }

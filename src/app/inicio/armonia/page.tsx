@@ -1,19 +1,23 @@
 "use client";
 
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { HarmonyIndex } from "@/components/ui/HarmonyIndex";
 import { InfoCard } from "@/components/ui/InfoCard";
+import { harmonyStats } from "@/lib/tareas";
 import { useRukaStore } from "@/store/useRukaStore";
 
 export default function DetalleArmoniaPage() {
-  const { householdName, tasks, baseCompletedTasks, baseTotalTasks } = useRukaStore();
+  const { householdName, tasks, baseCompletedTasks, baseTotalTasks, members } = useRukaStore();
+  const names = members.map((m) => m.name.split(" ")[0]);
+  const namesText =
+    names.length > 1 ? `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}` : names[0] ?? "el hogar";
 
-  const completedInSession = tasks.filter((t) => t.completed).length;
-  const totalTasks = baseTotalTasks + Math.max(0, tasks.length - 3);
-  const completedTasks = baseCompletedTasks + completedInSession;
-  const progressPct = Math.min(100, Math.round((completedTasks / totalTasks) * 100));
+  const {
+    completed: completedTasks,
+    total: totalTasks,
+    pct: progressPct,
+  } = harmonyStats(tasks, baseCompletedTasks, baseTotalTasks);
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--color-surface-canvas)]">
@@ -43,7 +47,7 @@ export default function DetalleArmoniaPage() {
         <InfoCard
           tone="neutro"
           title="Lo que cuenta esta semana"
-          message={`${completedTasks} tareas completadas a tiempo de ${totalTasks} programadas entre Sofía y Carlos.`}
+          message={`${completedTasks} tareas completadas a tiempo de ${totalTasks} programadas entre ${namesText}.`}
         />
 
         <InfoCard
@@ -59,7 +63,6 @@ export default function DetalleArmoniaPage() {
         </div>
       </div>
 
-      <BottomBar active="inicio" />
     </div>
   );
 }

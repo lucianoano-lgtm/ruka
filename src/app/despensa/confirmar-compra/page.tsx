@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
@@ -124,7 +123,6 @@ export default function ConfirmarCompraPage() {
       <Suspense fallback={<div className="p-4 text-item-subtexto">Cargando...</div>}>
         <ConfirmarCompraContent />
       </Suspense>
-      <BottomBar active="despensa" />
     </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
@@ -68,7 +67,6 @@ export default function ProductoEnListaPage() {
       <Suspense fallback={<div className="p-4 text-item-subtexto">Cargando...</div>}>
         <ProductoEnListaContent />
       </Suspense>
-      <BottomBar active="despensa" />
     </div>
   );
 }

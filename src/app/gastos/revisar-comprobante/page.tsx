@@ -2,20 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
-import { formatCLP, useRukaStore } from "@/store/useRukaStore";
+import { formatCLP, getCurrentUserFirstName, saldo, useRukaStore } from "@/store/useRukaStore";
 
 export default function RevisarComprobantePage() {
   const router = useRouter();
-  const {
-    householdName,
-    pendingDebtAmount,
-    attachedReceiptName,
-    confirmPaymentReceived,
-  } = useRukaStore();
+  const { householdName, attachedReceiptName, confirmPaymentReceived } = useRukaStore();
+  const ruka = useRukaStore();
+  const me = getCurrentUserFirstName(ruka.profile.name);
+  const { other, amount } = saldo(ruka);
   const [verified, setVerified] = useState(true);
 
   const handleConfirm = () => {
@@ -32,20 +29,20 @@ export default function RevisarComprobantePage() {
         <div className="flex flex-col gap-1.5">
           <h1 className="text-h1-pantalla">Revisa la transferencia</h1>
           <p className="text-item-subtexto text-[var(--color-text-secondary)]">
-            Comprueba la recepción en tu banco antes de confirmar.
+            Mira en tu banco si te llegó la plata antes de confirmar.
           </p>
         </div>
 
         <InfoCard
           tone="neutro"
-          title={`Carlos → Sofía · ${formatCLP(pendingDebtAmount)}`}
+          title={`${other} → ${me} · ${formatCLP(amount)}`}
           message="Transferencia bancaria"
         />
 
         <InfoCard
           tone="neutro"
           title={attachedReceiptName ?? "transferencia_depto402.pdf"}
-          message="Comprobante adjunto por Carlos"
+          message={`Comprobante que subió ${other}`}
         />
 
         <button
@@ -66,7 +63,7 @@ export default function RevisarComprobantePage() {
         </button>
 
         <p className="text-caption-micro text-[var(--color-text-secondary)]">
-          Al confirmar, se descontarán {formatCLP(pendingDebtAmount)} del saldo pendiente.
+          Al confirmar, quedan a mano con {other}.
         </p>
 
         <div className="mt-auto flex flex-col gap-2 pt-2">
@@ -79,7 +76,6 @@ export default function RevisarComprobantePage() {
         </div>
       </div>
 
-      <BottomBar active="gastos" />
     </div>
   );
 }

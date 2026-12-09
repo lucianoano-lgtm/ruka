@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { useRukaStore } from "@/store/useRukaStore";
@@ -62,7 +61,6 @@ export default function NotificacionesPage() {
         </div>
       </div>
 
-      <BottomBar active="ajustes" />
     </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
@@ -98,7 +97,6 @@ export default function GestionarMiembroPage() {
       <Suspense fallback={<div className="p-4 text-item-subtexto">Cargando...</div>}>
         <GestionarMiembroContent />
       </Suspense>
-      <BottomBar active="ajustes" />
     </div>
   );
 }

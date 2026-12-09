@@ -1,15 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
-import { formatCLP, useRukaStore } from "@/store/useRukaStore";
+import { formatCLP, getCurrentUserFirstName, saldo, useRukaStore } from "@/store/useRukaStore";
 
 export default function ComprobanteAdjuntoPage() {
   const router = useRouter();
-  const { householdName, attachedReceiptName, pendingDebtAmount, submitReceipt } = useRukaStore();
+  const { householdName, attachedReceiptName, submitReceipt } = useRukaStore();
+  const ruka = useRukaStore();
+  const me = getCurrentUserFirstName(ruka.profile.name);
+  const { other, amount } = saldo(ruka);
 
   const handleSend = () => {
     submitReceipt();
@@ -35,19 +37,19 @@ export default function ComprobanteAdjuntoPage() {
         <InfoCard
           tone="destacado"
           title={attachedReceiptName ?? "transferencia_depto402.pdf"}
-          message="Archivo listo para enviar · Verificado"
+          message="Revisa que se vean el monto, la fecha y a quién transferiste."
         />
 
         <InfoCard
           tone="neutro"
           title="Resumen de la transferencia"
-          message={`Carlos → Sofía · ${formatCLP(pendingDebtAmount)}`}
+          message={`${me} → ${other} · ${formatCLP(amount)}`}
         />
 
         <InfoCard
           tone="neutro"
           title="El saldo seguirá pendiente"
-          message="Se descontará cuando Sofía confirme la recepción en su banco."
+          message={`Se descuenta cuando ${other} confirme que le llegó.`}
         />
 
         <div className="mt-auto flex flex-col gap-2 pt-2">
@@ -60,7 +62,6 @@ export default function ComprobanteAdjuntoPage() {
         </div>
       </div>
 
-      <BottomBar active="gastos" />
     </div>
   );
 }

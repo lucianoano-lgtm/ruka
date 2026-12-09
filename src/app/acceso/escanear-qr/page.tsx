@@ -5,16 +5,18 @@ import { ScanLine } from "lucide-react";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
+import { StepProgress } from "@/components/onboarding/StepProgress";
 
 export default function EscanearQRPage() {
   const router = useRouter();
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--color-surface-canvas)]">
-      <RukaHeader leftLabel="‹ Acceso" leftHref="/acceso/login" rightLabel="Invitación" />
+      <RukaHeader leftLabel="‹ Volver" leftHref="/acceso/bienvenida" rightLabel="Invitación" />
+      <StepProgress step={1} total={2} label="Escanea el código" />
 
       <div className="flex flex-1 flex-col justify-between overflow-y-auto">
-        <div className="flex flex-col gap-4 px-4 pt-5">
+        <div className="flex flex-col gap-4 px-5 pt-4">
           <div className="flex flex-col gap-1.5">
             <h1 className="text-h1-pantalla">Escanea la invitación</h1>
             <p className="text-item-subtexto text-[var(--color-text-secondary)]">
@@ -38,7 +40,7 @@ export default function EscanearQRPage() {
           />
         </div>
 
-        <div className="flex flex-col gap-2 px-4 pb-6 pt-4">
+        <div className="flex flex-col gap-2 px-5 pb-6 pt-4">
           <Button variant="primary" onClick={() => router.push("/acceso/unirse-hogar")}>
             Permitir acceso a cámara
           </Button>

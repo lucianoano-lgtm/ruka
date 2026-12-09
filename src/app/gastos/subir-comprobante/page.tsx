@@ -3,16 +3,17 @@
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
-import { formatCLP, useRukaStore } from "@/store/useRukaStore";
+import { formatCLP, saldo, useRukaStore } from "@/store/useRukaStore";
 
 export default function SubirComprobantePage() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const { householdName, pendingDebtAmount, attachReceipt } = useRukaStore();
+  const { householdName, attachReceipt } = useRukaStore();
+  const ruka = useRukaStore();
+  const { other, amount } = saldo(ruka);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -35,7 +36,7 @@ export default function SubirComprobantePage() {
         <div className="flex flex-col gap-1.5">
           <h1 className="text-h1-pantalla">Adjunta tu comprobante</h1>
           <p className="text-item-subtexto text-[var(--color-text-secondary)]">
-            Transferencia de Carlos a Sofía por {formatCLP(pendingDebtAmount)}.
+            Tu transferencia a {other} por {formatCLP(amount)}.
           </p>
         </div>
 
@@ -67,7 +68,7 @@ export default function SubirComprobantePage() {
         <InfoCard
           tone="neutro"
           title="Antes de enviar"
-          message="Podrás revisar el archivo adjunto antes de notificárselo a Sofía."
+          message={`Podrás revisarlo antes de que le avisemos a ${other}.`}
         />
 
         <p className="text-caption-micro text-[var(--color-text-secondary)]">
@@ -84,7 +85,6 @@ export default function SubirComprobantePage() {
         </div>
       </div>
 
-      <BottomBar active="gastos" />
     </div>
   );
 }

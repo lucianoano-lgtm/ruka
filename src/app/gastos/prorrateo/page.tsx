@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { CategoryChip } from "@/components/ui/CategoryChip";
@@ -176,7 +175,6 @@ export default function ProrrateoPersonalizadoPage() {
         </div>
       </div>
 
-      <BottomBar active="gastos" />
     </div>
   );
 }

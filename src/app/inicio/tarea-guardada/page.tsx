@@ -1,6 +1,5 @@
 "use client";
 
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
@@ -26,7 +25,7 @@ export default function TareaGuardadaPage() {
         <InfoCard
           tone="destacado"
           title={`✓ ${latest?.title ?? "Limpiar refrigerador"}`}
-          message={`Asignada a ${latest?.assignee ?? "Sofía"} · ${latest?.dueLabel ?? "Esta semana"}`}
+          message={`Asignada a ${latest?.assignee ?? "alguien del hogar"} · ${latest?.dueLabel ?? "Esta semana"}`}
         />
 
         <InfoCard
@@ -51,7 +50,6 @@ export default function TareaGuardadaPage() {
         </div>
       </div>
 
-      <BottomBar active="inicio" />
     </div>
   );
 }

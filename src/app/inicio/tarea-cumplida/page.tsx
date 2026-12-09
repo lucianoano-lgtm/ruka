@@ -2,12 +2,12 @@
 
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { HarmonyIndex } from "@/components/ui/HarmonyIndex";
 import { InfoCard } from "@/components/ui/InfoCard";
 import { TaskRow } from "@/components/ui/TaskRow";
+import { harmonyStats } from "@/lib/tareas";
 import { useRukaStore } from "@/store/useRukaStore";
 
 function TareaCumplidaContent() {
@@ -33,10 +33,11 @@ function TareaCumplidaContent() {
     tasks.find((t) => t.completed) ??
     tasks[0];
 
-  const completedInSession = tasks.filter((t) => t.completed).length;
-  const totalTasks = baseTotalTasks + Math.max(0, tasks.length - 3);
-  const completedTasks = baseCompletedTasks + completedInSession;
-  const progressPct = Math.min(100, Math.round((completedTasks / totalTasks) * 100));
+  const {
+    completed: completedTasks,
+    total: totalTasks,
+    pct: progressPct,
+  } = harmonyStats(tasks, baseCompletedTasks, baseTotalTasks);
   const pendingOthers = tasks.filter((t) => !t.completed).slice(0, 2);
 
   const handleUndo = () => {
@@ -103,7 +104,6 @@ function TareaCumplidaContent() {
         </div>
       </div>
 
-      <BottomBar active="inicio" />
     </div>
   );
 }

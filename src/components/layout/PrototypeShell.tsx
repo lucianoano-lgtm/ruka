@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { CheckCircle2, RotateCcw, X } from "lucide-react";
 import { BottomBar, navTabs, useNavBadges } from "@/components/layout/BottomBar";
+import { RukaLogo } from "@/components/brand/RukaLogo";
 import { useRukaStore } from "@/store/useRukaStore";
 
 export function PrototypeShell({ children }: { children: ReactNode }) {
@@ -90,9 +91,7 @@ export function PrototypeShell({ children }: { children: ReactNode }) {
             className="flex items-center justify-between rounded-[var(--radius-card)] bg-[var(--color-brand-soft)]/70 px-3.5 py-3 transition-colors hover:bg-[var(--color-brand-soft)]"
           >
             <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-[8px] bg-[var(--color-brand-primary)] text-[15px] font-bold text-[var(--color-text-primary)]">
-                R
-              </span>
+              <RukaLogo size={32} title="" />
               <div className="flex flex-col">
                 <span className="text-item-titulo leading-tight text-[var(--color-text-primary)]">
                   Ruka

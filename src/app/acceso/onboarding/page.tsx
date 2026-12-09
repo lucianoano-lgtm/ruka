@@ -16,6 +16,7 @@ import {
 import { RukaLogo } from "@/components/brand/RukaLogo";
 import { Button } from "@/components/ui/Button";
 import { HarmonyIndex } from "@/components/ui/HarmonyIndex";
+import { harmonyStats } from "@/lib/tareas";
 import { useSnapCarousel } from "@/components/onboarding/useSnapCarousel";
 import { useRukaStore } from "@/store/useRukaStore";
 
@@ -152,7 +153,10 @@ function safeReturnPath(): string | null {
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { hasCreatedProfile, setHasSeenOnboarding } = useRukaStore();
+  const { hasCreatedProfile, setHasSeenOnboarding, tasks, baseCompletedTasks, baseTotalTasks } =
+    useRukaStore();
+  // El mismo índice que verás en Inicio.
+  const { pct: harmonyPct } = harmonyStats(tasks, baseCompletedTasks, baseTotalTasks);
   const { ref, index, goTo, onScroll } = useSnapCarousel(SLIDE_COUNT);
   const [returnPath, setReturnPath] = useState<string | null>(null);
 
@@ -229,7 +233,7 @@ export default function OnboardingPage() {
           title="El Índice de Armonía"
           visual={
             <div className="flex w-full max-w-[330px] flex-col items-center gap-4 rounded-[20px] bg-[var(--color-brand-soft)] p-5">
-              <HarmonyIndex progress={85} />
+              <HarmonyIndex progress={harmonyPct} />
               <ul className="flex w-full flex-col gap-2 text-left">
                 {harmonyBoosts.map(({ icon: Icon, text }) => (
                   <li key={text} className="flex items-center gap-2.5 text-item-subtexto text-[var(--color-text-primary)]">

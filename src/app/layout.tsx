@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { PrototypeShell } from "@/components/layout/PrototypeShell";
@@ -10,9 +10,25 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Ruka · Convivencia en armonía",
+  title: {
+    default: "Ruka · Convivencia en armonía",
+    template: "%s · Ruka",
+  },
   description:
-    "Prototipo interactivo de alta fidelidad para Ruka: gastos compartidos, turnos, despensa y convivencia del hogar.",
+    "Ruka ordena las tareas, los gastos compartidos y la despensa de tu hogar para convivir en armonía con tus roomies.",
+  applicationName: "Ruka",
+  appleWebApp: {
+    capable: true,
+    title: "Ruka",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f47a38",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

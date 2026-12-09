@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { HarmonyIndex } from "@/components/ui/HarmonyIndex";
@@ -115,7 +114,6 @@ export default function InicioDashboardPage() {
         </div>
       </div>
 
-      <BottomBar active="inicio" />
     </div>
   );
 }

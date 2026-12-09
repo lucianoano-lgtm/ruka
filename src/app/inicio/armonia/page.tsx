@@ -1,6 +1,5 @@
 "use client";
 
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { HarmonyIndex } from "@/components/ui/HarmonyIndex";
@@ -59,7 +58,6 @@ export default function DetalleArmoniaPage() {
         </div>
       </div>
 
-      <BottomBar active="inicio" />
     </div>
   );
 }

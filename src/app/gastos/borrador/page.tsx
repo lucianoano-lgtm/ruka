@@ -1,6 +1,5 @@
 "use client";
 
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
@@ -50,7 +49,6 @@ export default function BorradorGuardadoPage() {
         </div>
       </div>
 
-      <BottomBar active="gastos" />
     </div>
   );
 }

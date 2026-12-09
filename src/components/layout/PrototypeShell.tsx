@@ -4,16 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import {
-  CheckCircle2,
-  Home,
-  Package,
-  Receipt,
-  RotateCcw,
-  Settings,
-  X,
-} from "lucide-react";
-import { formatCLP, useRukaStore } from "@/store/useRukaStore";
+import { CheckCircle2, RotateCcw, X } from "lucide-react";
+import { BottomBar, navTabs, useNavBadges } from "@/components/layout/BottomBar";
+import { useRukaStore } from "@/store/useRukaStore";
 
 export function PrototypeShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -23,11 +16,7 @@ export function PrototypeShell({ children }: { children: ReactNode }) {
   const {
     householdName,
     hasCreatedProfile,
-    tasks,
     lastCompletedTaskId,
-    pendingDebtAmount,
-    debtStatus,
-    shoppingList,
     toast,
     clearToast,
     toggleTaskComplete,
@@ -71,40 +60,8 @@ export function PrototypeShell({ children }: { children: ReactNode }) {
     router.replace("/acceso/registro");
   };
 
-  const pendingTasksCount = tasks.filter((t) => !t.completed).length;
-
-  const navItems = [
-    {
-      id: "inicio",
-      label: "Inicio",
-      href: "/inicio",
-      icon: Home,
-      badge: pendingTasksCount > 0 ? String(pendingTasksCount) : undefined,
-    },
-    {
-      id: "gastos",
-      label: "Gastos",
-      href: "/gastos",
-      icon: Receipt,
-      badge:
-        debtStatus !== "confirmado" && pendingDebtAmount > 0
-          ? formatCLP(pendingDebtAmount).replace(" CLP", "")
-          : undefined,
-    },
-    {
-      id: "despensa",
-      label: "Despensa",
-      href: "/despensa",
-      icon: Package,
-      badge: shoppingList.length > 0 ? String(shoppingList.length) : undefined,
-    },
-    {
-      id: "ajustes",
-      label: "Ajustes",
-      href: "/ajustes",
-      icon: Settings,
-    },
-  ];
+  const badges = useNavBadges();
+  const navItems = navTabs.map((tab) => ({ ...tab, badge: badges[tab.id] }));
 
   if (isAuthRoute) {
     return (
@@ -121,7 +78,7 @@ export function PrototypeShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-[100dvh] w-full bg-[var(--color-surface-canvas)]">
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-[var(--color-surface-canvas)]">
       {/* Navegación lateral en tablet y desktop */}
       <aside
         aria-label="Navegación principal"
@@ -201,17 +158,20 @@ export function PrototypeShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Contenido principal responsivo */}
-      <div className="relative flex min-w-0 flex-1 flex-col bg-[var(--color-surface-canvas)]">
-        <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col">
+      {/* Contenido: solo esta zona hace scroll; la barra inferior queda fija abajo */}
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--color-surface-canvas)]">
+        <main className="mx-auto flex min-h-0 w-full max-w-[960px] flex-1 flex-col">
           {children}
-        </div>
+        </main>
+
+        <BottomBar />
 
         {/* Toast global con acción Deshacer */}
         {toast && (
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-[84px] left-1/2 z-40 flex w-[calc(100%-32px)] max-w-[420px] -translate-x-1/2 items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-text-primary)] px-4 py-3 text-white shadow-lg md:bottom-6"
+            className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[calc(100%-32px)] max-w-[420px] -translate-x-1/2 items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-text-primary)] px-4 py-3 text-white shadow-lg md:bottom-6"
           >
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="size-4 shrink-0 text-[var(--color-brand-primary)]" />

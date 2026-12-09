@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
@@ -72,7 +71,6 @@ export default function SoportePage() {
         </div>
       </form>
 
-      <BottomBar active="ajustes" />
     </div>
   );
 }

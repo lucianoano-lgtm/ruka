@@ -1,6 +1,5 @@
 "use client";
 
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
@@ -53,7 +52,6 @@ export default function IntegrantesCuposPage() {
         </div>
       </div>
 
-      <BottomBar active="ajustes" />
     </div>
   );
 }

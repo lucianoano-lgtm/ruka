@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { InfoCard } from "@/components/ui/InfoCard";
@@ -84,7 +83,6 @@ export default function SubirComprobantePage() {
         </div>
       </div>
 
-      <BottomBar active="gastos" />
     </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BottomBar } from "@/components/layout/BottomBar";
 import { RukaHeader } from "@/components/layout/RukaHeader";
 import { Button } from "@/components/ui/Button";
 import { HarmonyIndex } from "@/components/ui/HarmonyIndex";
@@ -103,7 +102,6 @@ function TareaCumplidaContent() {
         </div>
       </div>
 
-      <BottomBar active="inicio" />
     </div>
   );
 }

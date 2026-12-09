@@ -15,6 +15,7 @@ const settingsLinks = [
   { label: "Reglas de reparto", href: "/ajustes/reglas-prorrateo" },
   { label: "Privacidad", href: "/ajustes/privacidad" },
   { label: "Soporte", href: "/ajustes/soporte" },
+  { label: "Cómo funciona Ruka", href: "/acceso/onboarding?volver=/ajustes" },
   { label: "Cerrar sesión", href: "/ajustes/cerrar-sesion", danger: true },
 ];
 

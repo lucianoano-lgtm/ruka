@@ -28,12 +28,12 @@ export function PrototypeShell({ children }: { children: ReactNode }) {
     setHydrated(true);
   }, []);
 
-  const isAuthRoute = pathname.startsWith("/acceso");
+  const isAuthRoute = pathname === "/" || pathname.startsWith("/acceso");
 
   useEffect(() => {
     if (!hydrated) return;
     if (!hasCreatedProfile && !isAuthRoute) {
-      router.replace("/acceso/registro");
+      router.replace("/acceso/bienvenida");
     }
   }, [hydrated, hasCreatedProfile, isAuthRoute, router]);
 
@@ -57,7 +57,7 @@ export function PrototypeShell({ children }: { children: ReactNode }) {
 
   const handleReset = () => {
     resetDemo();
-    router.replace("/acceso/registro");
+    router.replace("/acceso/bienvenida");
   };
 
   const badges = useNavBadges();

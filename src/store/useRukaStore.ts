@@ -58,6 +58,10 @@ export interface RukaState {
   isLoggedIn: boolean;
   hasCreatedProfile: boolean;
   members: MemberItem[];
+  /** Ya vio el recorrido explicativo (onboarding) al menos una vez. */
+  hasSeenOnboarding: boolean;
+  /** Los roomies de la demo ya aceptaron la invitación (se marca en «Tu hogar está listo»). */
+  roomiesJoined: boolean;
 
   // Inicio (Tareas & Armonía)
   tasks: TaskItem[];
@@ -113,6 +117,8 @@ export interface RukaState {
   // Actions
   setPlan: (plan: "duo" | "hogar" | "residencia") => void;
   setLoggedIn: (val: boolean) => void;
+  setHasSeenOnboarding: (val: boolean) => void;
+  setRoomiesJoined: (val: boolean) => void;
   createUserProfile: (name: string, email: string, householdName?: string) => void;
   switchActiveMember: (id: string) => void;
   toggleTaskComplete: (id: string) => void;
@@ -153,6 +159,8 @@ const initialData = {
   selectedPlan: "hogar" as const,
   isLoggedIn: false,
   hasCreatedProfile: false,
+  hasSeenOnboarding: false,
+  roomiesJoined: false,
   members: [
     {
       id: "m1",
@@ -355,6 +363,8 @@ export const useRukaStore = create<RukaState>()(
 
       setPlan: (plan) => set({ selectedPlan: plan }),
       setLoggedIn: (val) => set({ isLoggedIn: val }),
+      setHasSeenOnboarding: (val) => set({ hasSeenOnboarding: val }),
+      setRoomiesJoined: (val) => set({ roomiesJoined: val }),
 
       switchActiveMember: (id) =>
         set((state) => {
